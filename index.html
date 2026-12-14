@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" id="meta-theme-color" content="#010b19" />
+  <title>Antigravity // Seahawks Kinetic Cockpit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    @property --beam-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    :root {
+      --bg-deep: #010b19;
+      --bg-panel: rgba(0, 34, 68, 0.72);
+      --bg-card: rgba(2, 44, 86, 0.56);
+      --bg-card-hover: rgba(7, 60, 114, 0.8);
+      --border-soft: rgba(165, 172, 175, 0.18);
+      --border-bright: rgba(105, 190, 40, 0.45);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent: #69be28;
+      --accent-rgb: 105, 190, 40;
+      --accent-2: #a5acaf;
+      --accent-2-rgb: 165, 172, 175;
+      --beam-gradient: conic-gradient(from var(--beam-angle), transparent 0deg, #69be28 60deg, #e2e8f0 100deg, transparent 150deg, transparent 360deg);
+
+      --exec: #69be28;
+      --gate: #f59e0b;
+      --prep: #38bdf8;
+      --mcp: #c084fc;
+      --trap: #fb7185;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body[data-skin="navy"] {
+      --bg-deep: #010b19;
+      --bg-panel: rgba(0, 34, 68, 0.72);
+      --bg-card: rgba(2, 44, 86, 0.56);
+      --bg-card-hover: rgba(7, 60, 114, 0.8);
+      --border-soft: rgba(165, 172, 175, 0.18);
+      --border-bright: rgba(105, 190, 40, 0.45);
+      --accent: #69be28;
+      --accent-rgb: 105, 190, 40;
+      --accent-2: #a5acaf;
+      --accent-2-rgb: 165, 172, 175;
+      --beam-gradient: conic-gradient(from var(--beam-angle), transparent 0deg, #69be28 60deg, #e2e8f0 100deg, transparent 150deg, transparent 360deg);
+    }
+
+    body[data-skin="action"] {
+      --bg-deep: #031318;
+      --bg-panel: rgba(3, 28, 44, 0.74);
+      --bg-card: rgba(6, 42, 54, 0.58);
+      --bg-card-hover: rgba(12, 66, 70, 0.82);
+      --border-soft: rgba(105, 190, 40, 0.24);
+      --border-bright: rgba(134, 239, 172, 0.55);
+      --accent: #7ae22c;
+      --accent-rgb: 122, 226, 44;
+      --accent-2: #002244;
+      --accent-2-rgb: 0, 34, 68;
+      --beam-gradient: conic-gradient(from var(--beam-angle), transparent 0deg, #7ae22c 70deg, #ffffff 110deg, transparent 165deg, transparent 360deg);
+    }
+
+    body[data-skin="throwback"] {
+      --bg-deep: #020e24;
+      --bg-panel: rgba(0, 46, 109, 0.68);
+      --bg-card: rgba(5, 58, 132, 0.54);
+      --bg-card-hover: rgba(12, 74, 160, 0.78);
+      --border-soft: rgba(203, 213, 225, 0.24);
+      --border-bright: rgba(226, 232, 240, 0.52);
+      --accent: #4eb83c;
+      --accent-rgb: 78, 184, 60;
+      --accent-2: #cbd5e1;
+      --accent-2-rgb: 203, 213, 225;
+      --beam-gradient: conic-gradient(from var(--beam-angle), transparent 0deg, #cbd5e1 55deg, #4eb83c 100deg, transparent 155deg, transparent 360deg);
+    }
+
+    body[data-skin="rivalries"] {
+      --bg-deep: #11151b;
+      --bg-panel: rgba(38, 45, 54, 0.74);
+      --bg-card: rgba(52, 61, 73, 0.58);
+      --bg-card-hover: rgba(68, 79, 94, 0.8);
+      --border-soft: rgba(165, 172, 175, 0.28);
+      --border-bright: rgba(105, 190, 40, 0.5);
+      --text-secondary: #d5dce3;
+      --text-muted: #9aa5b1;
+      --accent: #69be28;
+      --accent-rgb: 105, 190, 40;
+      --accent-2: #c49b56;
+      --accent-2-rgb: 196, 155, 86;
+      --beam-gradient: conic-gradient(from var(--beam-angle), transparent 0deg, #69be28 45deg, #2dd4bf 85deg, #c49b56 125deg, transparent 170deg, transparent 360deg);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.55s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Faint Legends Wrapping Watermark Ticker */
+    .legends-backdrop {
+      position: fixed;
+      inset: -12%;
+      z-index: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 24px;
+      transform: rotate(-3.5deg);
+      overflow: hidden;
+      user-select: none;
+    }
+    .legend-row { display: flex; width: max-content; will-change: transform; }
+    .legend-row.dir-left { animation: tickerLeft var(--dur, 64s) linear infinite; }
+    .legend-row.dir-right { animation: tickerRight var(--dur, 70s) linear infinite; }
+    @keyframes tickerLeft { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
+    @keyframes tickerRight { 0% { transform: translate3d(-50%,0,0); } 100% { transform: translate3d(0,0,0); } }
+    .legend-group { display: flex; align-items: center; flex-shrink: 0; }
+    .legend-word {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.4rem, 5.8vw, 5.4rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(var(--accent-2-rgb), 0.032);
+      -webkit-text-stroke: 1px rgba(var(--accent-rgb), 0.095);
+      padding-right: 0.48em;
+      white-space: nowrap;
+      transition: color 0.6s ease, -webkit-text-stroke-color 0.6s ease;
+    }
+    .legend-word.alt {
+      color: rgba(var(--accent-rgb), 0.035);
+      -webkit-text-stroke: 1px rgba(var(--accent-2-rgb), 0.11);
+    }
+    .legend-sep {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1rem, 2vw, 1.8rem);
+      color: rgba(var(--accent-rgb), 0.11);
+      padding-right: 1.1em;
+    }
+    body[data-skin="action"] .legend-word { -webkit-text-stroke-color: rgba(122, 226, 44, 0.13); }
+    body[data-skin="rivalries"] .legend-word {
+      color: rgba(165, 172, 175, 0.045);
+      -webkit-text-stroke-color: rgba(196, 155, 86, 0.13);
+    }
+
+    .feather-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: repeating-linear-gradient(135deg, transparent 0px, transparent 22px, rgba(255,255,255,0.5) 22px, rgba(255,255,255,0.5) 23px);
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(620px circle at 14% 14%, rgba(var(--accent-rgb), 0.16), transparent 60%),
+        radial-gradient(540px circle at 88% 18%, rgba(var(--accent-2-rgb), 0.14), transparent 62%),
+        radial-gradient(680px circle at 50% 88%, rgba(var(--accent-rgb), 0.09), transparent 65%);
+      transition: background 0.7s ease;
+      animation: auroraDrift 18s ease-in-out infinite alternate;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-2%, 2%, 0) scale(1.04); }
+    }
+
+    #telemetry-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top HUD Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.36);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge-12 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(var(--accent-rgb), 0.18);
+      border: 1px solid rgba(var(--accent-rgb), 0.55);
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .pulse-orb {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 12px var(--accent); position: relative; flex-shrink: 0;
+    }
+    .pulse-orb::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 50%;
+      border: 1.5px solid var(--accent); animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes ping { 0% { transform: scale(0.9); opacity: 0.85; } 75%, 100% { transform: scale(2.1); opacity: 0; } }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 0.94rem; letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .brand-title span { color: var(--accent); }
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; letter-spacing: 0.05em;
+      color: var(--text-muted); padding-left: 10px; border-left: 1px solid var(--border-soft);
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+
+    .skin-picker {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--border-soft);
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .skin-picker::-webkit-scrollbar { display: none; }
+
+    .skin-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.67rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s var(--ease-spring);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .skin-btn.active {
+      color: #fff;
+      background: rgba(var(--accent-rgb), 0.2);
+      border-color: rgba(var(--accent-rgb), 0.58);
+    }
+    .swatch { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); flex-shrink: 0; }
+
+    .btn-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 8px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s var(--ease-spring);
+      white-space: nowrap;
+    }
+    .btn-pill:hover { border-color: var(--border-bright); color: #fff; background: rgba(255,255,255,0.09); }
+    .btn-pill.safe { border-color: rgba(var(--accent-rgb), 0.45); background: rgba(var(--accent-rgb), 0.12); color: #dcfce7; }
+    .btn-pill.turbo {
+      border-color: rgba(244, 63, 94, 0.6); background: rgba(244, 63, 94, 0.16); color: #fecdd3;
+      animation: dangerPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes dangerPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.25); } 50% { box-shadow: 0 0 18px 2px rgba(244,63,94,0.25); } }
+
+    /* Command Deck */
+    .command-deck {
+      background: var(--bg-panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      overflow: hidden;
+    }
+    .command-deck::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent); opacity: 0.85;
+    }
+
+    .presets-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .preset-group {
+      display: flex; align-items: center; gap: 7px;
+      overflow-x: auto; scrollbar-width: none; max-width: 100%; padding-bottom: 2px;
+    }
+    .preset-group::-webkit-scrollbar { display: none; }
+    .switch-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .micro-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; letter-spacing: 0.08em;
+      color: var(--text-muted); text-transform: uppercase; white-space: nowrap;
+    }
+
+    .preset-btn {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.71rem; font-weight: 600;
+      padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border-soft);
+      background: rgba(0,0,0,0.24); color: var(--text-secondary); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; flex-shrink: 0;
+      transition: all 0.28s var(--ease-spring);
+    }
+    .preset-btn .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .preset-btn.active {
+      color: #fff; background: rgba(var(--accent-rgb), 0.18);
+      border-color: rgba(var(--accent-rgb), 0.65); box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.2);
+    }
+
+    .segmented { display: inline-flex; background: rgba(0,0,0,0.34); padding: 3px; border-radius: 10px; border: 1px solid var(--border-soft); }
+    .seg-opt {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; font-weight: 600;
+      padding: 6px 10px; border-radius: 7px; border: none; background: transparent; color: var(--text-muted); cursor: pointer;
+      transition: all 0.25s var(--ease-spring);
+    }
+    .seg-opt.active { background: rgba(var(--accent-rgb), 0.22); color: #fff; }
+
+    /* 12s Acoustic Soundwave */
+    .soundwave-strip {
+      display: flex; align-items: center; gap: 10px; padding: 4px 10px;
+      background: rgba(0,0,0,0.22); border-radius: 10px; border: 1px solid var(--border-soft);
+    }
+    .eq-bars { display: flex; align-items: center; gap: 3px; height: 16px; flex: 1; }
+    .eq-bar {
+      flex: 1; height: 30%; border-radius: 99px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      opacity: 0.55; transition: height 0.22s var(--ease-spring), opacity 0.22s ease;
+    }
+    .soundwave-strip.surge .eq-bar { opacity: 0.95; }
+
+    .input-row { display: flex; gap: 8px; align-items: stretch; }
+    .prompt-input {
+      flex: 1; min-width: 0;
+      background: rgba(0,0,0,0.38); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 11px 14px; color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 0.95rem;
+      outline: none; transition: all 0.25s ease;
+    }
+    .prompt-input:focus { border-color: rgba(var(--accent-rgb), 0.72); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16); }
+    .prompt-input::placeholder { color: var(--text-muted); }
+
+    .btn-action {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em;
+      padding: 11px 16px; min-height: 44px; border-radius: 12px;
+      border: 1px solid rgba(var(--accent-rgb), 0.5); background: rgba(var(--accent-rgb), 0.16);
+      color: #fff; cursor: pointer; position: relative; overflow: hidden;
+      transition: all 0.25s var(--ease-spring); white-space: nowrap;
+    }
+    .btn-action.primary { background: linear-gradient(135deg, var(--accent), #9be858); color: #021208; border: none; }
+    body[data-skin="rivalries"] .btn-action.primary { background: linear-gradient(135deg, #69be28, #2dd4bf 55%, #c49b56); color: #04100a; }
+    body[data-skin="throwback"] .btn-action.primary { background: linear-gradient(135deg, #4eb83c, #cbd5e1); color: #021024; }
+
+    .payload-bar {
+      display: flex; flex-direction: column; gap: 8px;
+      background: rgba(0,0,0,0.35); border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 12px;
+    }
+    .armed-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 28px; }
+    .chip {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; padding: 5px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px; animation: chipPop 0.32s var(--ease-spring) backwards; cursor: pointer;
+    }
+    .chip.target { background: rgba(var(--accent-rgb), 0.16); border: 1px solid rgba(var(--accent-rgb), 0.48); color: #e2fbe8; cursor: default; }
+    .chip.skill { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    .chip.mcp { background: rgba(192, 132, 252, 0.15); border: 1px solid rgba(192, 132, 252, 0.45); color: #e9d5ff; }
+    .chip .x { opacity: 0.75; font-weight: 700; }
+    @keyframes chipPop { 0% { opacity: 0; transform: scale(0.75) translateY(4px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+
+    .payload-output-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+    .payload-text {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--text-secondary);
+      line-height: 1.45; flex: 1; max-height: 64px; overflow-y: auto; word-break: break-word; white-space: pre-wrap;
+    }
+
+    /* Toolbar */
+    .deck-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .filter-tabs {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding-bottom: 2px;
+    }
+    .filter-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.71rem; font-weight: 600;
+      padding: 8px 12px; min-height: 36px; border-radius: 10px; border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.04); color: var(--text-secondary); cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: all 0.22s var(--ease-spring);
+    }
+    .tab-btn.active { color: #fff; background: rgba(var(--accent-rgb), 0.18); border-color: rgba(var(--accent-rgb), 0.55); }
+
+    .deck-right-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-mini {
+      background: rgba(0, 0, 0, 0.34); border: 1px solid var(--border-soft); border-radius: 10px;
+      padding: 8px 12px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;
+      width: 185px; outline: none; transition: all 0.25s;
+    }
+    .search-mini:focus { border-color: rgba(var(--accent-rgb), 0.65); }
+
+    /* Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 16px;
+      align-items: start;
+      transition: grid-template-columns 0.4s var(--ease-spring);
+    }
+    .workspace.guardrails-collapsed { grid-template-columns: 1fr 0px; gap: 0; }
+    .workspace.guardrails-collapsed .guardrail-col { opacity: 0; pointer-events: none; transform: translateX(24px); overflow: hidden; }
+
+    .main-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-width: 0; }
+    .main-columns.single-col { grid-template-columns: 1fr; }
+
+    .panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel-title {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; font-weight: 700;
+      letter-spacing: 0.08em; color: var(--text-secondary); text-transform: uppercase;
+    }
+    .counter-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-soft); color: var(--text-secondary);
+    }
+    .counter-badge.has-items { background: rgba(var(--accent-rgb), 0.22); border-color: rgba(var(--accent-rgb), 0.6); color: #fff; }
+
+    .mcp-hint {
+      font-size: 0.74rem; color: var(--text-secondary); background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border-soft); border-left: 3px solid var(--accent);
+      border-radius: 10px; padding: 8px 11px; line-height: 1.4;
+    }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+    /* Cards */
+    .card {
+      position: relative;
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border: 1px solid var(--border-soft);
+      transition: transform 0.3s var(--ease-spring), background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      overflow: hidden;
+    }
+    .card.animate-enter { animation: cardEnter 0.45s var(--ease-spring) backwards; }
+    @keyframes cardEnter { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    @media (hover: hover) {
+      .card::before {
+        content: ""; position: absolute; inset: 0; border-radius: inherit;
+        background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.09), transparent 60%);
+        opacity: 0; transition: opacity 0.25s ease; pointer-events: none;
+      }
+      .card:hover::before { opacity: 1; }
+      .card:hover { background: var(--bg-card-hover); transform: translateY(-2px); border-color: var(--border-bright); }
+      .card:hover .card-extra { grid-template-rows: 1fr; opacity: 1; }
+    }
+
+    .card.armed {
+      border-color: transparent;
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.24);
+    }
+    .card.armed::after {
+      content: ""; position: absolute; inset: 0; padding: 1.6px; border-radius: inherit;
+      background: var(--beam-gradient);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: spinBeam 2.8s linear infinite; pointer-events: none;
+    }
+    @keyframes spinBeam { to { --beam-angle: 360deg; } }
+
+    .card.disabled { opacity: 0.44; cursor: not-allowed; filter: grayscale(0.45); }
+    .card.cascade-flash { animation: cascadePulse 0.65s var(--ease-spring); }
+    @keyframes cascadePulse { 0% { transform: scale(1); } 40% { transform: scale(1.03); box-shadow: 0 0 26px rgba(var(--accent-rgb), 0.5); } 100% { transform: scale(1); } }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .card-top-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .card-name {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; font-weight: 700;
+      color: var(--text-primary); line-height: 1.25; overflow-wrap: anywhere;
+    }
+    .card[data-kind="skill"] .card-name { color: #bae6fd; }
+    .card[data-kind="mcp"] .card-name { color: #e9d5ff; }
+    .card.armed .card-name { color: #ffffff; }
+
+    .info-btn {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1px solid var(--border-soft); background: rgba(0, 0, 0, 0.28);
+      color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .card.peek .info-btn { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.59rem; font-weight: 700; letter-spacing: 0.05em;
+      padding: 3px 7px; border-radius: 6px; flex-shrink: 0; text-transform: uppercase; border: 1px solid transparent;
+    }
+    .tag-exec { color: #a7f3d0; background: rgba(105,190,40,0.16); border-color: rgba(105,190,40,0.42); }
+    .tag-gate { color: #fde68a; background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.4); }
+    .tag-prep { color: #a5f3fc; background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.4); }
+    .tag-context, .tag-radar, .tag-walkthrough, .tag-parallel {
+      color: #cbd5e1; background: rgba(165,172,175,0.15); border-color: rgba(165,172,175,0.35);
+    }
+    .tag-mcp { color: #e9d5ff; background: rgba(192,132,252,0.16); border-color: rgba(192,132,252,0.4); }
+    .tag-disabled { color: #94a3b8; background: rgba(148,163,184,0.12); border-color: rgba(148,163,184,0.25); }
+
+    .card-desc { font-size: 0.77rem; color: var(--text-secondary); line-height: 1.42; }
+    .card-use { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #b7f587; line-height: 1.35; }
+
+    .card-extra {
+      display: grid; grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s var(--ease-spring), opacity 0.25s ease; opacity: 0;
+    }
+    .card-extra-inner { overflow: hidden; display: flex; flex-direction: column; gap: 6px; }
+    body.detailed-mode .card-extra,
+    .card.armed .card-extra,
+    .card.peek .card-extra { grid-template-rows: 1fr; opacity: 1; }
+
+    .card-skip {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; color: #fda4af;
+      padding-top: 4px; border-top: 1px dashed rgba(255, 255, 255, 0.14); line-height: 1.35;
+    }
+    .card-say {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; color: #e2e8f0;
+      background: rgba(0, 0, 0, 0.34); border-left: 2px solid var(--accent);
+      padding: 6px 8px; border-radius: 6px; line-height: 1.38;
+    }
+
+    /* Guardrails */
+    .guardrail-col { display: flex; flex-direction: column; gap: 16px; transition: opacity 0.3s ease, transform 0.35s var(--ease-spring); }
+    .trap-panel { border-color: rgba(244, 63, 94, 0.3); background: linear-gradient(180deg, rgba(44, 12, 24, 0.62), var(--bg-panel)); }
+    .trap-item { background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.24); border-radius: 12px; padding: 10px 12px; }
+    .trap-item.alert-active {
+      border-color: rgba(251, 113, 133, 0.9); background: rgba(244, 63, 94, 0.22);
+      animation: trapGlow 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes trapGlow { from { box-shadow: 0 0 10px rgba(244,63,94,0.22); } to { box-shadow: 0 0 24px rgba(244,63,94,0.48); } }
+    .trap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .trap-title { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #fecdd3; }
+    .trap-code { font-family: 'JetBrains Mono', monospace; font-size: 0.61rem; color: #fda4af; }
+    .trap-body { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.42; }
+
+    .scar-item {
+      background: rgba(var(--accent-rgb), 0.07); border: 1px solid rgba(var(--accent-rgb), 0.26);
+      border-radius: 12px; padding: 10px 12px; cursor: pointer;
+    }
+    .scar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .scar-title { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #dcfce7; }
+    .scar-copy-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.59rem; padding: 2px 6px; border-radius: 5px; background: rgba(var(--accent-rgb), 0.22); color: #fff; }
+    .scar-desc { font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 6px; }
+    .scar-snippet { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #f1f5f9; background: rgba(0,0,0,0.38); padding: 7px 9px; border-radius: 7px; line-height: 1.38; }
+
+    /* Mobile Sticky Thumb Dock */
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 40;
+      background: rgba(2, 12, 26, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(var(--accent-rgb), 0.45);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .mobile-dock-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
+    .mobile-dock-count { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #fff; }
+    .mobile-dock-target {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--accent);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mobile-dock-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: rgba(2, 16, 32, 0.96); border: 1px solid rgba(var(--accent-rgb), 0.7);
+      color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem;
+      padding: 10px 18px; border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5), 0 0 24px rgba(var(--accent-rgb), 0.3);
+      opacity: 0; pointer-events: none; transition: all 0.35s var(--ease-spring); z-index: 50;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1260px) {
+      .workspace, .workspace.guardrails-collapsed { grid-template-columns: 1fr; }
+      .workspace.guardrails-collapsed .guardrail-col { display: none; }
+    }
+    @media (max-width: 900px) {
+      .main-columns { grid-template-columns: 1fr; }
+      .mobile-dock { display: flex; }
+      .shell { padding-bottom: calc(92px + env(safe-area-inset-bottom)); padding-left: 12px; padding-right: 12px; }
+      .toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
+      .prompt-input, .search-mini { font-size: 16px; }
+      .search-mini { width: 100%; flex: 1; }
+      .deck-right-tools { width: 100%; }
+      .brand-sub { display: none; }
+    }
+    @media (max-width: 600px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .payload-output-row { flex-direction: column; align-items: stretch; }
+      .input-row { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition-duration: 0.05s !important; }
+    }
+  </style>
+</head>
+<body data-skin="navy">
+  <div class="feather-mesh"></div>
+  <div class="aurora"></div>
+  <div class="legends-backdrop" id="legends-backdrop" aria-hidden="true"></div>
+  <canvas id="telemetry-bg"></canvas>
+
+  <div class="shell">
+    <!-- Top HUD -->
+    <header class="topbar" id="top-anchor">
+      <div class="brand">
+        <div class="pulse-orb"></div>
+        <span class="badge-12">12s // SEA</span>
+        <div class="brand-title">ANTIGRAVITY <span>// COCKPIT</span></div>
+        <div class="brand-sub">DIFFERENT HOURS, NOT MORE HOURS • FLEET CRITICAL EYE</div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="skin-picker" role="group" aria-label="Seahawks Skin Theme">
+          <button class="skin-btn active" data-skin="navy" onclick="setSkin('navy', 'College Navy')">
+            <span class="swatch" style="background:linear-gradient(135deg,#002244 50%,#69BE28 50%)"></span>NAVY
+          </button>
+          <button class="skin-btn" data-skin="action" onclick="setSkin('action', 'Action Green Color Rush')">
+            <span class="swatch" style="background:linear-gradient(135deg,#69BE28 60%,#002244 40%)"></span>ACTION GREEN
+          </button>
+          <button class="skin-btn" data-skin="throwback" onclick="setSkin('throwback', '90s Throwback Royal')">
+            <span class="swatch" style="background:linear-gradient(135deg,#004C97 50%,#CBD5E1 50%)"></span>THROWBACK
+          </button>
+          <button class="skin-btn" data-skin="rivalries" onclick="setSkin('rivalries', 'Rivalries 12s Soundwave')">
+            <span class="swatch" style="background:linear-gradient(135deg,#A5ACAF 45%,#69BE28 30%,#C49B56 25%)"></span>RIVALRIES 12s
+          </button>
+        </div>
+
+        <button id="safe-toggle" class="btn-pill safe" onclick="toggleSafeMode()">
+          ● SAFE MODE
+        </button>
+        <button class="btn-pill" onclick="resetAll()">↺ RESET</button>
+      </div>
+    </header>
+
+    <!-- Mission Control & Prompt Assembler -->
+    <section class="command-deck">
+      <div class="presets-row">
+        <div class="preset-group">
+          <span class="micro-label">Presets:</span>
+          <button class="preset-btn" data-preset="prod" onclick="applyPreset('prod', this)">
+            <span class="dot" style="background:var(--gate)"></span>PROD / DROPLET
+          </button>
+          <button class="preset-btn" data-preset="build" onclick="applyPreset('build', this)">
+            <span class="dot" style="background:var(--exec)"></span>BUILD / SHIP
+          </button>
+          <button class="preset-btn" data-preset="prep" onclick="applyPreset('prep', this)">
+            <span class="dot" style="background:var(--prep)"></span>LEG PREP / PLAN
+          </button>
+          <button class="preset-btn" data-preset="adjudicate" onclick="applyPreset('adjudicate', this)">
+            <span class="dot" style="background:var(--mcp)"></span>ADJUDICATE / STUCK
+          </button>
+        </div>
+
+        <div class="switch-group">
+          <div class="segmented" id="exec-seg">
+            <button class="seg-opt active" data-val="PINNED" onclick="setTarget('exec', 'PINNED')">PINNED</button>
+            <button class="seg-opt" data-val="ORCHESTRATOR" onclick="setTarget('exec', 'ORCHESTRATOR')">ORCHESTRATOR</button>
+          </div>
+
+          <div class="segmented" id="model-seg">
+            <button class="seg-opt" data-val="NEON" onclick="setTarget('model', 'NEON')">● NEON</button>
+            <button class="seg-opt active" data-val="CARBON" onclick="setTarget('model', 'CARBON')">● CARBON</button>
+          </div>
+
+          <button class="btn-pill" onclick="clearArmed()">Clear armed</button>
+        </div>
+      </div>
+
+      <div class="soundwave-strip" id="soundwave-strip">
+        <span class="micro-label">12s BUS</span>
+        <div class="eq-bars" id="eq-bars"></div>
+        <span class="micro-label" id="skin-status-label" style="color:var(--accent)">COLLEGE NAVY</span>
+      </div>
+
+      <div class="input-row">
+        <input
+          id="rough-prompt"
+          class="prompt-input"
+          type="text"
+          placeholder="Paste rough prompt or objective..."
+          oninput="renderPayload()"
+          onkeydown="if (event.key === 'Enter') stagePrompt()"
+        />
+        <button class="btn-action" onclick="stagePrompt()">STAGE</button>
+      </div>
+
+      <div class="payload-bar">
+        <div class="armed-chips" id="armed-chips"></div>
+        <div class="payload-output-row">
+          <div class="payload-text" id="payload-preview"></div>
+          <button class="btn-action primary" onclick="copyPayload()">COPY PAYLOAD</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View & Density Controls -->
+    <div class="deck-controls">
+      <div class="filter-tabs">
+        <button class="tab-btn active" data-tab="ALL" onclick="setFilter('ALL')">ALL</button>
+        <button class="tab-btn" data-tab="SKILLS" onclick="setFilter('SKILLS')">SKILLS</button>
+        <button class="tab-btn" data-tab="MCP" onclick="setFilter('MCP')">MCPs</button>
+        <button class="tab-btn" data-tab="EXEC" onclick="setFilter('EXEC')">EXEC</button>
+        <button class="tab-btn" data-tab="GATE" onclick="setFilter('GATE')">GATE</button>
+        <button class="tab-btn" data-tab="PREP" onclick="setFilter('PREP')">PREP</button>
+      </div>
+
+      <div class="deck-right-tools">
+        <input id="search-box" class="search-mini" type="search" placeholder="Filter skills / MCPs..." oninput="renderGrids(false)" />
+        <button id="density-btn" class="btn-pill" onclick="toggleDensity()">↕ DETAILS</button>
+        <button id="guardrail-btn" class="btn-pill" onclick="toggleGuardrails()">🛡 TRAPS</button>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace">
+      <div class="main-columns" id="main-columns">
+        <section class="panel" id="skills-panel">
+          <div class="panel-head">
+            <span class="panel-title">1. Slash Skills (Type /name)</span>
+            <span class="counter-badge" id="skills-count">0 ARMED</span>
+          </div>
+          <div class="cards-grid" id="skills-grid"></div>
+        </section>
+
+        <section class="panel" id="mcps-panel">
+          <div class="panel-head">
+            <span class="panel-title">2. MCP Plugins (No /)</span>
+            <span class="counter-badge" id="mcps-count">0 WIRED</span>
+          </div>
+          <div class="mcp-hint">
+            Never use a <code>/</code> slash — tap any MCP card to wire its exact <strong>SAY:</strong> trigger, or tap <strong>i</strong> to peek first.
+          </div>
+          <div class="cards-grid" id="mcps-grid"></div>
+        </section>
+      </div>
+
+      <aside class="guardrail-col" id="guardrail-col">
+        <section class="panel trap-panel">
+          <div class="panel-head">
+            <span class="panel-title" style="color:#fecdd3">Fatal Traps & Hard Stops</span>
+            <span class="counter-badge" style="color:#fecdd3;border-color:rgba(244,63,94,0.4)">DO NOT CROSS</span>
+          </div>
+          <div id="traps-list" style="display:flex;flex-direction:column;gap:9px"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title" style="color:#dcfce7">Make AG Learn (Scar Loop)</span>
+            <span class="counter-badge">TAP TO COPY</span>
+          </div>
+          <div id="scars-list" style="display:flex;flex-direction:column;gap:9px"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Mobile Sticky Thumb Dock -->
+  <div class="mobile-dock" id="mobile-dock">
+    <div class="mobile-dock-meta" onclick="focusPromptInput()">
+      <span class="mobile-dock-count" id="dock-count">0 ARMED • 0 WIRED</span>
+      <span class="mobile-dock-target" id="dock-target">PINNED · CARBON</span>
+    </div>
+    <div class="mobile-dock-actions">
+      <button class="btn-action" style="padding:10px 12px;min-height:40px" onclick="focusPromptInput()">PROMPT</button>
+      <button class="btn-action primary" style="padding:10px 14px;min-height:40px" onclick="copyPayload()">COPY</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LEGEND_ROWS = [
+      { dir: "left", dur: "58s", words: ["Lynch", "Largent", "K9", "JSN", "Wagner", "Chancellor", "Legion", "Darkside"] },
+      { dir: "right", dur: "68s", words: ["Earl", "12s", "Galloway", "Baldwin", "DK", "Skansi", "Wilson", "Kennedy"] },
+      { dir: "left", dur: "62s", words: ["DLo", "Tatupu", "Sherman", "Lane", "Nick", "Nwosu", "12s", "Legion"] },
+      { dir: "right", dur: "74s", words: ["Largent", "Wilson", "Baldwin", "JSN", "K9", "Lynch", "Darkside", "Wagner"] },
+      { dir: "left", dur: "66s", words: ["Chancellor", "Earl", "Sherman", "Kennedy", "Tatupu", "Galloway", "Skansi", "Nwosu"] }
+    ];
+
+    function initLegendsTicker() {
+      const container = document.getElementById("legends-backdrop");
+      container.innerHTML = LEGEND_ROWS.map((row, rowIdx) => {
+        const groupMarkup = row.words.map((w, i) => `
+          <span class="legend-word ${(i + rowIdx) % 2 === 1 ? "alt" : ""}">${w}</span>
+          <span class="legend-sep">//</span>
+        `).join("");
+        return `
+          <div class="legend-row dir-${row.dir}" style="--dur:${row.dur}">
+            <div class="legend-group">${groupMarkup}</div>
+            <div class="legend-group" aria-hidden="true">${groupMarkup}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const SKILLS = [
+      { id: "/agentic-scout-master-rules", tag: "EXEC", tagClass: "tag-exec", desc: "Forces script-first execution instead of slow manual loops.", use: "USE: Every coding or droplet run.", skip: "SKIP: Casual Q&A." },
+      { id: "/swarm-verifier", tag: "GATE", tagClass: "tag-gate", desc: "Double-checks work against rules & P1–P7; stops cold on mismatch.", use: "USE: High-stakes prod, DBs, or B2.", skip: "SKIP: Throwaway scratch scripts." },
+      { id: "/loop", tag: "EXEC", tagClass: "tag-exec", desc: "Keeps coding, running tests, and fixing until the check passes.", use: "USE: When a real test/eval harness exists.", skip: "SKIP: No test exists (it will spin forever)." },
+      { id: "/graph", tag: "LEG PREP", tagClass: "tag-prep", desc: "Writes a plain step-by-step checklist and waits for your 'go'.", use: "USE: Messy idea before touching code.", skip: "SKIP: When you already wrote the steps." },
+      { id: "/plan", tag: "LEG PREP", tagClass: "tag-prep", desc: "Built-in AG planning mode; maps steps & pauses for approval.", use: "USE: Exploring unfamiliar refactors.", skip: "SKIP: Prompts with 'EXECUTE NOW'." },
+      { id: "/handoff", tag: "CONTEXT", tagClass: "tag-context", desc: "Dumps current state to tmp/handoff.md before context bloat hits.", use: "USE: End of long sessions or before reboot/reset.", skip: "SKIP: Short 3-turn chats." },
+      { id: "/daily-scout", tag: "RADAR", tagClass: "tag-radar", desc: "Keeps your coder & AI stack up to date without hype noise.", use: "USE: Morning radar check.", skip: "SKIP: Mid-build execution." },
+      { id: "/learn", tag: "WALKTHROUGH", tagClass: "tag-walkthrough", desc: "Explains a repo or architecture in tutor mode without editing.", use: "USE: Onboarding a new codebase.", skip: "SKIP: Fast execution runs." },
+      { id: "/mcp-config-auditor", tag: "GATE", tagClass: "tag-gate", desc: "Audits newly added plugins/MCPs for unsafe permissions.", use: "USE: Right after installing a new connector.", skip: "SKIP: Daily coding." },
+      { id: "/swarm", tag: "PARALLEL", tagClass: "tag-parallel", desc: "Spawns parallel worker agents across separate chat threads.", use: "USE: 3+ independent tasks (UI + API + docs).", skip: "SKIP: Single droplet/server (will race & clobber)." }
+    ];
+
+    const MCPS = [
+      { id: "mumo", tag: "SECOND OPINION", desc: "Calls Claude, GPT & Kimi inside AG to critique plans/diffs.", say: "Call mumo MCP (Claude + GPT) to critique this plan/diff for hidden traps and print their raw replies." },
+      { id: "Context7", tag: "LIVE DOCS", desc: "Pulls current library docs so AG stops writing broken/outdated syntax.", say: "Use Context7 MCP to pull current docs for [library] before writing code." },
+      { id: "Mobbin", tag: "UI PATTERNS", desc: "Pulls real production app UI screens for consoles & dashboards.", say: "Search Mobbin MCP for clean admin/search console layouts before styling sourcing-engine-console or dossier-search." },
+      { id: "Tavily", tag: "WEB / ERRORS", desc: "Deep web search & doc crawling for live errors outside your repo.", say: "Use Tavily MCP to look up this exact error and verified fix." },
+      { id: "GitHub", tag: "REPOS / PRS", desc: "Inspects branches, commits, issues, and PRs directly.", say: "Use GitHub MCP to check repo state, commits, and open PRs." },
+      { id: "Cloudflare", tag: "EDGE / DNS", desc: "Manages Workers, KV, R2, and DNS routes.", say: "Use Cloudflare MCP to inspect Worker routes and DNS settings." },
+      { id: "Firebase", tag: "AUTH / DB", desc: "Debugs Auth, Firestore rules, and hosting deploys.", say: "Use Firebase MCP to check Firestore rules and auth config." },
+      { id: "Notion / Drive / Docs", tag: "SPECS", desc: "Reads your specs, runbooks, and notes without copy-pasting.", say: "Pull the latest spec/runbook from Notion / Google Drive MCP first." },
+      { id: "Linear / Wispr Flow", tag: "INPUTS", desc: "Grabs tickets or your voice-dictated brain dumps.", say: "Pull my latest Wispr Flow transcript / Linear ticket for requirements." },
+      { id: "Dynatrace", tag: "DISABLED", disabled: true, desc: "Production APM & bottleneck tracing (currently turned off in AG).", say: "" }
+    ];
+
+    const TRAPS = [
+      { id: "trap-preflight", title: "01 PREFLIGHT LOCK", code: "GATE 01", body: "Before touching prod, DBs, or B2, run read-only checks first (verify target IP, exact git commit hash, clean tree, and existing backups) before changing 1 byte." },
+      { id: "trap-swarm", title: "NEVER /swarm ON 1 BOX", code: "STOP 02", body: "Parallel agents race on SSH, clobber /var/tmp, and break on sudo reboot." },
+      { id: "trap-turbo", title: "TURBO -> DEFAULT AFTER RUN", code: "STOP 03", body: "Never leave Remote Permissions on Turbo when switching back to normal repo work." },
+      { id: "trap-silent", title: "NO SILENT REPO EDITS", code: "STOP 04", body: "Lock git HEAD; never let AG patch tracked files to paper over a failed check." }
+    ];
+
+    const SCARS = [
+      { title: "1. LOG THE SCAR", desc: "When AG hits a trap, lock the lesson into AGENTS.md forever:", snippet: "Update AGENTS.md with a permanent rule so you never hit this trap again." },
+      { title: "2. FORCE TOOL CALLS", desc: "Never say 'use mumo' vaguely — use the exact SAY: trigger:", snippet: "Call mumo MCP (Claude + GPT) to critique this plan/diff for hidden traps and print their raw replies." },
+      { title: "3. FLUSH BLOAT", desc: "When a thread gets heavy, dump state & restart fresh in Argon/Carbon:", snippet: "/handoff" }
+    ];
+
+    const PRESETS = {
+      prod: { exec: "PINNED", model: "CARBON", skills: ["/agentic-scout-master-rules", "/swarm-verifier"], mcps: ["GitHub"], label: "PROD / DROPLET RUN" },
+      build: { exec: "PINNED", model: "NEON", skills: ["/agentic-scout-master-rules", "/loop"], mcps: ["Context7"], label: "BUILD / SHIP CODE" },
+      prep: { exec: "ORCHESTRATOR", model: "NEON", skills: ["/graph", "/plan"], mcps: ["Notion / Drive / Docs"], label: "LEG PREP / PLAN" },
+      adjudicate: { exec: "PINNED", model: "CARBON", skills: ["/handoff"], mcps: ["mumo", "Tavily"], label: "ADJUDICATE / STUCK" }
+    };
+
+    const SKIN_META = {
+      navy: { label: "COLLEGE NAVY", theme: "#010b19" },
+      action: { label: "ACTION GREEN", theme: "#031318" },
+      throwback: { label: "90s THROWBACK", theme: "#020e24" },
+      rivalries: { label: "RIVALRIES 12s", theme: "#11151b" }
+    };
+
+    const state = {
+      skin: "navy",
+      exec: "PINNED",
+      model: "CARBON",
+      preset: null,
+      armedSkills: new Set(),
+      wiredMcps: new Set(),
+      peeks: new Set(),
+      filter: "ALL",
+      detailed: false,
+      guardrailsOpen: true,
+      turboMode: false
+    };
+
+    function setSkin(skinKey, label, silent) {
+      state.skin = skinKey;
+      document.body.setAttribute("data-skin", skinKey);
+      document.querySelectorAll(".skin-btn").forEach(b => b.classList.toggle("active", b.dataset.skin === skinKey));
+      const meta = SKIN_META[skinKey] || SKIN_META.navy;
+      document.getElementById("skin-status-label").textContent = meta.label;
+      const themeTag = document.getElementById("meta-theme-color");
+      if (themeTag) themeTag.setAttribute("content", meta.theme);
+      try { localStorage.setItem("ag_seahawks_skin", skinKey); } catch {}
+      pulseSoundwave(1.4);
+      if (!silent) showToast(`Skin: Seahawks ${label}`);
+    }
+
+    const EQ_COUNT = 28;
+    let surgeUntil = 0;
+    function initEqualizer() {
+      const wrap = document.getElementById("eq-bars");
+      wrap.innerHTML = Array.from({ length: EQ_COUNT }, () => `<span class="eq-bar"></span>`).join("");
+      setInterval(() => {
+        const bars = wrap.children;
+        const surging = Date.now() < surgeUntil;
+        document.getElementById("soundwave-strip").classList.toggle("surge", surging);
+        const activity = Math.min(1, (state.armedSkills.size + state.wiredMcps.size) * 0.12);
+        for (let i = 0; i < bars.length; i++) {
+          const wave = Math.sin(Date.now() * 0.005 + i * 0.45) * 0.5 + 0.5;
+          const base = surging ? 45 + Math.random() * 55 : 18 + wave * (34 + activity * 42);
+          bars[i].style.height = `${Math.min(100, base)}%`;
+        }
+      }, 140);
+    }
+
+    function pulseSoundwave(sec = 0.8) { surgeUntil = Date.now() + sec * 1000; }
+
+    function togglePeek(e, id) {
+      e.stopPropagation();
+      state.peeks.has(id) ? state.peeks.delete(id) : state.peeks.add(id);
+      renderGrids(false);
+    }
+
+    function renderGrids(animate = false) {
+      const q = document.getElementById("search-box").value.trim().toLowerCase();
+      const skillsPanel = document.getElementById("skills-panel");
+      const mcpsPanel = document.getElementById("mcps-panel");
+      const mainCols = document.getElementById("main-columns");
+
+      const showSkillsPanel = state.filter !== "MCP";
+      const showMcpsPanel = state.filter === "ALL" || state.filter === "MCP";
+      skillsPanel.style.display = showSkillsPanel ? "flex" : "none";
+      mcpsPanel.style.display = showMcpsPanel ? "flex" : "none";
+      mainCols.classList.toggle("single-col", !(showSkillsPanel && showMcpsPanel));
+
+      const filteredSkills = SKILLS.filter(s => {
+        const matchQ = !q || s.id.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.tag.toLowerCase().includes(q);
+        const matchFilter =
+          state.filter === "ALL" || state.filter === "SKILLS" ||
+          (state.filter === "EXEC" && s.tag === "EXEC") ||
+          (state.filter === "GATE" && s.tag === "GATE") ||
+          (state.filter === "PREP" && s.tag === "LEG PREP");
+        return matchQ && matchFilter;
+      });
+
+      document.getElementById("skills-grid").innerHTML = filteredSkills.map((s, idx) => {
+        const armed = state.armedSkills.has(s.id);
+        const peek = state.peeks.has(s.id);
+        return `
+          <div class="card ${armed ? "armed" : ""} ${peek ? "peek" : ""} ${animate ? "animate-enter" : ""}"
+               data-kind="skill"
+               data-id="${s.id}"
+               style="${animate ? `animation-delay:${idx * 24}ms` : ""}"
+               onmousemove="spot(event, this)"
+               onclick="toggleSkill('${s.id}')">
+            <div class="card-top">
+              <span class="card-name">${s.id}</span>
+              <div class="card-top-right">
+                <span class="tag ${s.tagClass}">${s.tag}</span>
+                <button class="info-btn" aria-label="Show skip rule" onclick="togglePeek(event, '${s.id}')">i</button>
+              </div>
+            </div>
+            <div class="card-desc">${s.desc}</div>
+            <div class="card-use">${s.use}</div>
+            <div class="card-extra"><div class="card-extra-inner"><div class="card-skip">${s.skip}</div></div></div>
+          </div>`;
+      }).join("");
+
+      const filteredMcps = MCPS.filter(m => !q || m.id.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q));
+      document.getElementById("mcps-grid").innerHTML = filteredMcps.map((m, idx) => {
+        const wired = state.wiredMcps.has(m.id);
+        const peek = state.peeks.has(m.id);
+        return `
+          <div class="card ${wired ? "armed" : ""} ${peek ? "peek" : ""} ${m.disabled ? "disabled" : ""} ${animate ? "animate-enter" : ""}"
+               data-kind="mcp"
+               data-id="${m.id}"
+               style="${animate ? `animation-delay:${idx * 24}ms` : ""}"
+               onmousemove="spot(event, this)"
+               onclick="${m.disabled ? "" : `toggleMcp('${m.id}')`}">
+            <div class="card-top">
+              <span class="card-name">${m.id}</span>
+              <div class="card-top-right">
+                <span class="tag ${m.disabled ? "tag-disabled" : "tag-mcp"}">${m.tag}</span>
+                ${m.say ? `<button class="info-btn" aria-label="Show SAY trigger" onclick="togglePeek(event, '${m.id}')">i</button>` : ""}
+              </div>
+            </div>
+            <div class="card-desc">${m.desc}</div>
+            ${m.say ? `<div class="card-extra"><div class="card-extra-inner"><div class="card-say"><strong>SAY:</strong> "${m.say}"</div></div></div>` : ""}
+          </div>`;
+      }).join("");
+
+      updateCounters();
+      renderTraps();
+    }
+
+    function renderTraps() {
+      document.getElementById("traps-list").innerHTML = TRAPS.map(t => {
+        const isAlert =
+          (t.id === "trap-swarm" && state.armedSkills.has("/swarm")) ||
+          (t.id === "trap-preflight" && (state.preset === "prod" || state.armedSkills.has("/swarm-verifier"))) ||
+          (t.id === "trap-turbo" && state.turboMode);
+        return `
+          <div class="trap-item ${isAlert ? "alert-active" : ""}">
+            <div class="trap-head"><span class="trap-title">${t.title}</span><span class="trap-code">${t.code}</span></div>
+            <div class="trap-body">${t.body}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderScars() {
+      document.getElementById("scars-list").innerHTML = SCARS.map((sc, i) => `
+        <div class="scar-item" onclick="copyScar(${i})">
+          <div class="scar-head"><span class="scar-title">${sc.title}</span><span class="scar-copy-tag">COPY</span></div>
+          <div class="scar-desc">${sc.desc}</div>
+          <div class="scar-snippet">${sc.snippet}</div>
+        </div>
+      `).join("");
+    }
+
+    function copyScar(index) {
+      const sc = SCARS[index];
+      if (sc) copyText(sc.snippet, `${sc.title} copied`);
+    }
+
+    function updateCounters() {
+      const sc = document.getElementById("skills-count");
+      const mc = document.getElementById("mcps-count");
+      sc.textContent = `${state.armedSkills.size} ARMED`;
+      mc.textContent = `${state.wiredMcps.size} WIRED`;
+      sc.classList.toggle("has-items", state.armedSkills.size > 0);
+      mc.classList.toggle("has-items", state.wiredMcps.size > 0);
+
+      document.getElementById("dock-count").textContent = `${state.armedSkills.size} ARMED • ${state.wiredMcps.size} WIRED`;
+      document.getElementById("dock-target").textContent = `${state.exec} · ${state.model}`;
+    }
+
+    function buildPayloadString() {
+      const parts = [`[TARGET: ${state.exec} · ${state.model}]`];
+      if (state.armedSkills.size) parts.push([...state.armedSkills].join(" "));
+      if (state.wiredMcps.size) {
+        const says = [...state.wiredMcps].map(id => MCPS.find(m => m.id === id)?.say).filter(Boolean);
+        if (says.length) parts.push(says.join(" "));
+      }
+      const rough = document.getElementById("rough-prompt").value.trim();
+      if (rough) parts.push("\n" + rough);
+      return parts.join("\n");
+    }
+
+    function renderPayload() {
+      let html = `<span class="chip target">TARGET: ${state.exec} · ${state.model}</span>`;
+      state.armedSkills.forEach(s => { html += `<span class="chip skill" onclick="toggleSkill('${s}')">${s} <span class="x">×</span></span>`; });
+      state.wiredMcps.forEach(m => { html += `<span class="chip mcp" onclick="toggleMcp('${m}')">${m} <span class="x">×</span></span>`; });
+      document.getElementById("armed-chips").innerHTML = html;
+      document.getElementById("payload-preview").textContent = buildPayloadString();
+      updateCounters();
+    }
+
+    function toggleSkill(id) {
+      state.armedSkills.has(id) ? state.armedSkills.delete(id) : state.armedSkills.add(id);
+      pulseSoundwave(0.6);
+      renderGrids(false);
+      renderPayload();
+    }
+
+    function toggleMcp(id) {
+      state.wiredMcps.has(id) ? state.wiredMcps.delete(id) : state.wiredMcps.add(id);
+      pulseSoundwave(0.6);
+      renderGrids(false);
+      renderPayload();
+    }
+
+    function applyPreset(key, btn) {
+      const p = PRESETS[key];
+      state.preset = key;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      setTarget("exec", p.exec, true);
+      setTarget("model", p.model, true);
+      state.armedSkills = new Set(p.skills);
+      state.wiredMcps = new Set(p.mcps);
+      pulseSoundwave(1.3);
+      renderGrids(false);
+      renderPayload();
+
+      [...p.skills, ...p.mcps].forEach((id, i) => {
+        setTimeout(() => {
+          const card = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+          if (card) {
+            card.classList.add("cascade-flash");
+            setTimeout(() => card.classList.remove("cascade-flash"), 650);
+          }
+        }, i * 80);
+      });
+      showToast(`Preset engaged: ${p.label}`);
+    }
+
+    function setTarget(type, val, silent) {
+      state[type] = val;
+      const seg = document.getElementById(type === "exec" ? "exec-seg" : "model-seg");
+      seg.querySelectorAll(".seg-opt").forEach(o => o.classList.toggle("active", o.dataset.val === val));
+      if (!silent) { pulseSoundwave(0.4); renderPayload(); }
+      else updateCounters();
+    }
+
+    function setFilter(f) {
+      state.filter = f;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === f));
+      renderGrids(true);
+    }
+
+    function toggleDensity() {
+      state.detailed = !state.detailed;
+      document.body.classList.toggle("detailed-mode", state.detailed);
+      document.getElementById("density-btn").textContent = state.detailed ? "↕ COMPACT" : "↕ DETAILS";
+    }
+
+    function toggleGuardrails(forceOpen) {
+      state.guardrailsOpen = typeof forceOpen === "boolean" ? forceOpen : !state.guardrailsOpen;
+      document.getElementById("workspace").classList.toggle("guardrails-collapsed", !state.guardrailsOpen);
+      document.getElementById("guardrail-btn").textContent = state.guardrailsOpen ? "🛡 HIDE TRAPS" : "🛡 TRAPS";
+      if (state.guardrailsOpen && window.innerWidth <= 1260) {
+        document.getElementById("guardrail-col").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function toggleSafeMode() {
+      state.turboMode = !state.turboMode;
+      const btn = document.getElementById("safe-toggle");
+      btn.className = `btn-pill ${state.turboMode ? "turbo" : "safe"}`;
+      btn.textContent = state.turboMode ? "▲ TURBO [REVERT!]" : "● SAFE MODE";
+      renderTraps();
+      if (state.turboMode) showToast("STOP 03 Armed: Revert to Safe Mode after run");
+    }
+
+    function clearArmed() {
+      document.getElementById("rough-prompt").value = "";
+      state.armedSkills.clear();
+      state.wiredMcps.clear();
+      state.peeks.clear();
+      state.preset = null;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      renderGrids(false);
+      renderPayload();
+      showToast("Armed items & staged prompt cleared");
+    }
+
+    function resetAll() {
+      document.getElementById("rough-prompt").value = "";
+      document.getElementById("search-box").value = "";
+      if (state.turboMode) toggleSafeMode();
+      setTarget("exec", "PINNED", true);
+      setTarget("model", "CARBON", true);
+      setFilter("ALL");
+      clearArmed();
+      showToast("Cockpit reset to baseline");
+    }
+
+    function focusPromptInput() {
+      const box = document.getElementById("rough-prompt");
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => box.focus(), 250);
+    }
+
+    function stagePrompt() {
+      const box = document.getElementById("rough-prompt");
+      if (!box.value.trim()) { box.focus(); showToast("Enter a rough prompt first"); return; }
+      pulseSoundwave(1.0);
+      renderPayload();
+      showToast("Prompt staged into live payload");
+    }
+
+    function copyPayload() {
+      pulseSoundwave(1.1);
+      copyText(buildPayloadString(), "Payload copied to clipboard");
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg || "Copied")).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(ok ? (msg || "Copied") : "Tap & hold preview to copy");
+      } catch {
+        showToast("Tap & hold preview to copy");
+      }
+    }
+
+    function spot(e, el) {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function initCanvas() {
+      const canvas = document.getElementById("telemetry-bg");
+      const ctx = canvas.getContext("2d");
+      let w, h, nodes = [], t = 0;
+      const isMobile = window.innerWidth < 768;
+      const nodeCount = isMobile ? 16 : 32;
+
+      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      window.addEventListener("resize", resize);
+      resize();
+
+      for (let i = 0; i < nodeCount; i++) {
+        nodes.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, r: Math.random() * 1.5 + 0.7 });
+      }
+
+      function tick() {
+        t += 0.016;
+        ctx.clearRect(0, 0, w, h);
+        const style = getComputedStyle(document.body);
+        const rgb = style.getPropertyValue("--accent-rgb").trim() || "105, 190, 40";
+        const rgb2 = style.getPropertyValue("--accent-2-rgb").trim() || "165, 172, 175";
+
+        const waveAmp = state.skin === "rivalries" ? 38 : state.skin === "action" ? 28 : 16;
+        const waveAlpha = state.skin === "rivalries" ? 0.15 : 0.08;
+        const stepX = isMobile ? 26 : 18;
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += stepX) {
+            const y = h * (0.28 + k * 0.24) + Math.sin(x * 0.005 + t * (1 + k * 0.25) + k) * waveAmp * Math.cos(x * 0.002 - t * 0.6);
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = k === 1 ? `rgba(${rgb2}, ${waveAlpha})` : `rgba(${rgb}, ${waveAlpha})`;
+          ctx.lineWidth = k === 1 ? 1.5 : 1.1;
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx; a.y += a.vy;
+          if (a.x < 0 || a.x > w) a.vx *= -1;
+          if (a.y < 0 || a.y > h) a.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, 0.36)`;
+          ctx.fill();
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(${rgb}, ${(1 - dist / 130) * 0.1})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    window.addEventListener("load", () => {
+      try {
+        const saved = localStorage.getItem("ag_seahawks_skin");
+        if (saved && SKIN_META[saved]) setSkin(saved, saved, true);
+      } catch {}
+      initLegendsTicker();
+      initEqualizer();
+      renderScars();
+      renderGrids(true);
+      renderPayload();
+      initCanvas();
+    });
+  </script>
+</body>
+</html>

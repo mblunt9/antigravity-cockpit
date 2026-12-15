@@ -8,9 +8,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" id="meta-theme-color" content="#010b19" />
   <title>Antigravity // Seahawks Kinetic Cockpit</title>
-  <link rel="apple-touch-icon" href="icon.png" />
-<link rel="icon" type="image/png" href="icon.png" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -106,7 +103,13 @@
       --beam-gradient: conic-gradient(from var(--beam-angle), transparent 0deg, #69be28 45deg, #2dd4bf 85deg, #c49b56 125deg, transparent 170deg, transparent 360deg);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    /* Fixed universal box-sizing reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       background: var(--bg-deep);
@@ -396,6 +399,22 @@
     .prompt-input:focus { border-color: rgba(var(--accent-rgb), 0.72); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16); }
     .prompt-input::placeholder { color: var(--text-muted); }
 
+    .route-readout {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(var(--accent-rgb), 0.11);
+      border: 1px solid rgba(var(--accent-rgb), 0.38);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.69rem;
+      color: #e2fbe8;
+      line-height: 1.35;
+    }
+    .route-readout.visible { display: flex; }
+
     .btn-action {
       font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em;
       padding: 11px 16px; min-height: 44px; border-radius: 12px;
@@ -615,6 +634,11 @@
     .scar-item {
       background: rgba(var(--accent-rgb), 0.07); border: 1px solid rgba(var(--accent-rgb), 0.26);
       border-radius: 12px; padding: 10px 12px; cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .scar-item:hover {
+      background: rgba(var(--accent-rgb), 0.14);
+      border-color: rgba(var(--accent-rgb), 0.5);
     }
     .scar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
     .scar-title { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #dcfce7; }
@@ -767,11 +791,16 @@
           id="rough-prompt"
           class="prompt-input"
           type="text"
-          placeholder="Paste rough prompt or objective..."
+          placeholder="Paste rough prompt or objective (auto-analyzes & routes on STAGE / Enter)..."
           oninput="renderPayload()"
           onkeydown="if (event.key === 'Enter') stagePrompt()"
         />
-        <button class="btn-action" onclick="stagePrompt()">STAGE</button>
+        <button class="btn-action" onclick="stagePrompt()">ANALYZE & STAGE</button>
+      </div>
+
+      <div class="route-readout" id="route-readout">
+        <span id="route-reason"></span>
+        <span style="color:var(--accent);font-weight:700;white-space:nowrap">AUTO-ROUTED</span>
       </div>
 
       <div class="payload-bar">
@@ -1207,6 +1236,8 @@
       state.peeks.clear();
       state.preset = null;
       document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      const readout = document.getElementById("route-readout");
+      if (readout) readout.classList.remove("visible");
       renderGrids(false);
       renderPayload();
       showToast("Armed items & staged prompt cleared");
@@ -1229,12 +1260,124 @@
       setTimeout(() => box.focus(), 250);
     }
 
+    /* Smart intent analyzer: inspects prompt text and auto-selects Exec, Model, Skills, and MCPs */
+    function analyzePromptIntent(raw) {
+      const text = raw.toLowerCase();
+      const skills = new Set();
+      const mcps = new Set();
+      const reasons = [];
+      let exec = "PINNED";
+      let model = "CARBON";
+
+      const isProd = /\b(prod|production|droplet|server|ssh|deploy|database|\bdb\b|b2|migration|nginx|systemd|reboot|dns|cloudflare)\b/.test(text);
+      const isCritique = /\b(critique|review|audit|stuck|second opinion|another agent|vet|check this plan|mumo|bug|error|broken|failing|crash|debug)\b/.test(text);
+      const isPlan = /\b(plan|idea|architect|design|explore|refactor|checklist|how should|strategy|roadmap|breakdown|prepare|prep)\b/.test(text);
+      const isBuild = /\b(build|implement|write|create|code|ship|feature|fix|script|endpoint|api|component|function)\b/.test(text);
+      const isTest = /\b(test|tests|pytest|jest|vitest|eval|harness|ci|lint|verify|passing)\b/.test(text);
+      const isParallel = /\b(parallel|multiple|3\+|independent tasks|frontend and backend|ui \+ api|swarm|batch)\b/.test(text);
+      const isDocs = /\b(docs|documentation|library|sdk|api reference|syntax|version|three\.?js|tailwind|react|next\.?js|supabase|stripe)\b/.test(text);
+      const isUi = /\b(ui|ux|layout|dashboard|console|screen|design|styling|css|frontend|admin|search)\b/.test(text);
+      const isSpec = /\b(notion|drive|spec|runbook|document|notes|linear|ticket|wispr|transcript)\b/.test(text);
+      const isRepo = /\b(github|\bpr\b|pull request|commit|branch|repo|diff|merge|issue)\b/.test(text);
+      const isEdge = /\b(cloudflare|worker|\bkv\b|\br2\b|dns|route)\b/.test(text);
+      const isFirebase = /\b(firebase|firestore|auth|hosting)\b/.test(text);
+      const isLearn = /\b(explain|walkthrough|how does|onboard|understand|tutor|learn)\b/.test(text);
+      const isHandoff = /\b(handoff|bloat|context|summary|summarize state|end of session)\b/.test(text);
+
+      // 1. Primary mission routing (Model + Execution mode + Core Skills)
+      if (isProd) {
+        exec = "PINNED";
+        model = "CARBON";
+        skills.add("/agentic-scout-master-rules");
+        skills.add("/swarm-verifier");
+        reasons.push("High-stakes Prod/Infra -> CARBON + Verifier gate");
+      } else if (isCritique) {
+        exec = "PINNED";
+        model = "CARBON";
+        mcps.add("mumo");
+        if (/\b(error|bug|stack|trace|failing|crash)\b/.test(text)) mcps.add("Tavily");
+        reasons.push("Audit/Stuck -> CARBON + mumo (Claude/GPT critique)");
+      } else if (isPlan && !/\b(execute now|run now|ship it)\b/.test(text)) {
+        exec = "ORCHESTRATOR";
+        model = "NEON";
+        skills.add("/graph");
+        skills.add("/plan");
+        reasons.push("Planning/Prep -> ORCHESTRATOR + NEON (/graph + /plan)");
+      } else if (isLearn) {
+        exec = "ORCHESTRATOR";
+        model = "NEON";
+        skills.add("/learn");
+        reasons.push("Codebase Walkthrough -> NEON (/learn)");
+      } else if (isBuild) {
+        exec = "PINNED";
+        model = "NEON";
+        skills.add("/agentic-scout-master-rules");
+        if (isTest) skills.add("/loop");
+        reasons.push(isTest ? "Build + Tests -> NEON (/master-rules + /loop)" : "Fast Build -> NEON (/master-rules)");
+      } else {
+        exec = "PINNED";
+        model = "NEON";
+        skills.add("/agentic-scout-master-rules");
+        reasons.push("General Execution -> NEON (/master-rules)");
+      }
+
+      // 2. Additive modifiers & MCP connectors
+      if (isParallel && !isProd) {
+        exec = "ORCHESTRATOR";
+        skills.add("/swarm");
+        reasons.push("Multi-track work -> /swarm");
+      }
+      if (isHandoff) skills.add("/handoff");
+      if (isDocs) { mcps.add("Context7"); reasons.push("+Context7 docs"); }
+      if (isUi) { mcps.add("Mobbin"); reasons.push("+Mobbin UI"); }
+      if (isSpec) { mcps.add("Notion / Drive / Docs"); reasons.push("+Specs"); }
+      if (isRepo) { mcps.add("GitHub"); reasons.push("+GitHub"); }
+      if (isEdge) { mcps.add("Cloudflare"); reasons.push("+Cloudflare"); }
+      if (isFirebase) { mcps.add("Firebase"); reasons.push("+Firebase"); }
+      if (/\b(linear|wispr|ticket|voice)\b/.test(text)) { mcps.add("Linear / Wispr Flow"); reasons.push("+Ticket/Voice"); }
+
+      return {
+        exec,
+        model,
+        skills: [...skills],
+        mcps: [...mcps],
+        reason: reasons.join(" • ")
+      };
+    }
+
     function stagePrompt() {
       const box = document.getElementById("rough-prompt");
-      if (!box.value.trim()) { box.focus(); showToast("Enter a rough prompt first"); return; }
-      pulseSoundwave(1.0);
+      const raw = box.value.trim();
+      if (!raw) { box.focus(); showToast("Enter a rough prompt first"); return; }
+
+      const route = analyzePromptIntent(raw);
+      state.preset = null;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+
+      setTarget("exec", route.exec, true);
+      setTarget("model", route.model, true);
+      state.armedSkills = new Set(route.skills);
+      state.wiredMcps = new Set(route.mcps);
+
+      const readout = document.getElementById("route-readout");
+      document.getElementById("route-reason").textContent = route.reason;
+      readout.classList.add("visible");
+
+      pulseSoundwave(1.3);
+      renderGrids(false);
       renderPayload();
-      showToast("Prompt staged into live payload");
+
+      [...route.skills, ...route.mcps].forEach((id, i) => {
+        setTimeout(() => {
+          const card = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+          if (card) {
+            card.classList.add("cascade-flash");
+            setTimeout(() => card.classList.remove("cascade-flash"), 650);
+          }
+        }, i * 70);
+      });
+
+      showToast(`Routed: ${route.exec} · ${route.model} (${route.skills.length} skills, ${route.mcps.length} MCPs)`);
     }
 
     function copyPayload() {
@@ -1242,15 +1385,8 @@
       copyText(buildPayloadString(), "Payload copied to clipboard");
     }
 
+    /* Reliable cross-context copy using execCommand fallback first for iFrame compatibility */
     function copyText(text, msg) {
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(msg || "Copied")).catch(() => fallbackCopy(text, msg));
-      } else {
-        fallbackCopy(text, msg);
-      }
-    }
-
-    function fallbackCopy(text, msg) {
       try {
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -1261,8 +1397,17 @@
         ta.select();
         const ok = document.execCommand("copy");
         document.body.removeChild(ta);
-        showToast(ok ? (msg || "Copied") : "Tap & hold preview to copy");
-      } catch {
+        if (ok) {
+          showToast(msg || "Copied");
+          return;
+        }
+      } catch (e) {}
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(msg || "Copied"))
+          .catch(() => showToast("Tap & hold preview to copy"));
+      } else {
         showToast("Tap & hold preview to copy");
       }
     }

@@ -772,8 +772,8 @@
           </div>
 
           <div class="segmented" id="model-seg">
-            <button class="seg-opt" data-val="NEON" onclick="setTarget('model', 'NEON')">● NEON</button>
-            <button class="seg-opt active" data-val="CARBON" onclick="setTarget('model', 'CARBON')">● CARBON</button>
+            <button class="seg-opt active" data-val="NEON" onclick="setTarget('model', 'NEON')">● NEON</button>
+            <button class="seg-opt" data-val="CARBON" onclick="setTarget('model', 'CARBON')">● CARBON</button>
           </div>
 
           <button class="btn-pill" onclick="clearArmed()">Clear armed</button>
@@ -913,48 +913,49 @@
     }
 
     const SKILLS = [
-      { id: "/agentic-scout-master-rules", tag: "EXEC", tagClass: "tag-exec", desc: "Forces script-first execution instead of slow manual loops.", use: "USE: Every coding or droplet run.", skip: "SKIP: Casual Q&A." },
-      { id: "/swarm-verifier", tag: "GATE", tagClass: "tag-gate", desc: "Double-checks work against rules & P1–P7; stops cold on mismatch.", use: "USE: High-stakes prod, DBs, or B2.", skip: "SKIP: Throwaway scratch scripts." },
-      { id: "/loop", tag: "EXEC", tagClass: "tag-exec", desc: "Keeps coding, running tests, and fixing until the check passes.", use: "USE: When a real test/eval harness exists.", skip: "SKIP: No test exists (it will spin forever)." },
-      { id: "/graph", tag: "LEG PREP", tagClass: "tag-prep", desc: "Writes a plain step-by-step checklist and waits for your 'go'.", use: "USE: Messy idea before touching code.", skip: "SKIP: When you already wrote the steps." },
+      { id: "/agentic-scout-master-rules", tag: "NICHE", tagClass: "tag-radar", desc: "Daily AI scout research guardrails (9-pillar quotas, dedup). Do NOT staple onto code PRs.", use: "USE: Daily AI scout runs only.", skip: "SKIP: Code fixes, PRs, general builds." },
+      { id: "/swarm-verifier", tag: "GATE", tagClass: "tag-gate", desc: "Double-checks multi-agent or completed outputs against rules & real files before marking done.", use: "USE: Audits, swarms, high-stakes prod/DBs.", skip: "SKIP: Routine single-file edits." },
+      { id: "/loop", tag: "EXEC", tagClass: "tag-exec", desc: "Repeats build -> check -> fix using tmp/loop.md until a measurable check passes.", use: "USE: Build-test-fix jobs with a real test harness.", skip: "SKIP: Audits or tasks with no test suite." },
+      { id: "/graph", tag: "LEG PREP", tagClass: "tag-prep", desc: "Turns a multi-step task with stages, approvals, or parallel parts into a written step plan.", use: "USE: Messy multi-step idea before touching code.", skip: "SKIP: When you already wrote the steps." },
       { id: "/plan", tag: "LEG PREP", tagClass: "tag-prep", desc: "Built-in AG planning mode; maps steps & pauses for approval.", use: "USE: Exploring unfamiliar refactors.", skip: "SKIP: Prompts with 'EXECUTE NOW'." },
-      { id: "/handoff", tag: "CONTEXT", tagClass: "tag-context", desc: "Dumps current state to tmp/handoff.md before context bloat hits.", use: "USE: End of long sessions or before reboot/reset.", skip: "SKIP: Short 3-turn chats." },
-      { id: "/daily-scout", tag: "RADAR", tagClass: "tag-radar", desc: "Keeps your coder & AI stack up to date without hype noise.", use: "USE: Morning radar check.", skip: "SKIP: Mid-build execution." },
+      { id: "/handoff", tag: "CONTEXT", tagClass: "tag-context", desc: "Saves & syncs session handoff state (tmp/handoff.md + Google Doc) across cloud sessions.", use: "USE: End of long sessions or before reset.", skip: "SKIP: Short 3-turn chats." },
+      { id: "/daily-scout", tag: "RADAR", tagClass: "tag-radar", desc: "Evaluates recent AI updates and recommends structural improvements for approval.", use: "USE: Morning radar check only.", skip: "SKIP: Mid-build execution." },
       { id: "/learn", tag: "WALKTHROUGH", tagClass: "tag-walkthrough", desc: "Explains a repo or architecture in tutor mode without editing.", use: "USE: Onboarding a new codebase.", skip: "SKIP: Fast execution runs." },
-      { id: "/mcp-config-auditor", tag: "GATE", tagClass: "tag-gate", desc: "Audits newly added plugins/MCPs for unsafe permissions.", use: "USE: Right after installing a new connector.", skip: "SKIP: Daily coding." },
+      { id: "/mcp-config-auditor", tag: "GATE", tagClass: "tag-gate", desc: "Audits MCP config files against global security rules with exact file citations.", use: "USE: Right after adding/changing an MCP connector.", skip: "SKIP: Daily coding." },
       { id: "/swarm", tag: "PARALLEL", tagClass: "tag-parallel", desc: "Spawns parallel worker agents across separate chat threads.", use: "USE: 3+ independent tasks (UI + API + docs).", skip: "SKIP: Single droplet/server (will race & clobber)." }
     ];
 
     const MCPS = [
-      { id: "mumo", tag: "SECOND OPINION", desc: "Calls Claude, GPT & Kimi inside AG to critique plans/diffs.", say: "Call mumo MCP (Claude + GPT) to critique this plan/diff for hidden traps and print their raw replies." },
-      { id: "Context7", tag: "LIVE DOCS", desc: "Pulls current library docs so AG stops writing broken/outdated syntax.", say: "Use Context7 MCP to pull current docs for [library] before writing code." },
-      { id: "Mobbin", tag: "UI PATTERNS", desc: "Pulls real production app UI screens for consoles & dashboards.", say: "Search Mobbin MCP for clean admin/search console layouts before styling sourcing-engine-console or dossier-search." },
-      { id: "Tavily", tag: "WEB / ERRORS", desc: "Deep web search & doc crawling for live errors outside your repo.", say: "Use Tavily MCP to look up this exact error and verified fix." },
-      { id: "GitHub", tag: "REPOS / PRS", desc: "Inspects branches, commits, issues, and PRs directly.", say: "Use GitHub MCP to check repo state, commits, and open PRs." },
-      { id: "Cloudflare", tag: "EDGE / DNS", desc: "Manages Workers, KV, R2, and DNS routes.", say: "Use Cloudflare MCP to inspect Worker routes and DNS settings." },
-      { id: "Firebase", tag: "AUTH / DB", desc: "Debugs Auth, Firestore rules, and hosting deploys.", say: "Use Firebase MCP to check Firestore rules and auth config." },
-      { id: "Notion / Drive / Docs", tag: "SPECS", desc: "Reads your specs, runbooks, and notes without copy-pasting.", say: "Pull the latest spec/runbook from Notion / Google Drive MCP first." },
-      { id: "Linear / Wispr Flow", tag: "INPUTS", desc: "Grabs tickets or your voice-dictated brain dumps.", say: "Pull my latest Wispr Flow transcript / Linear ticket for requirements." },
+      { id: "mumo", tag: "MCP // PANEL", desc: "Calls Claude, GPT & Kimi inside AG to critique plans/diffs.", say: "Call mumo MCP (Claude + GPT) to critique this plan/diff for hidden traps and print their raw replies." },
+      { id: "Context7", tag: "MCP // DOCS", desc: "Pulls current library docs so AG stops writing broken/outdated syntax.", say: "Use Context7 MCP to pull current docs for [library] before writing code." },
+      { id: "Mobbin", tag: "MCP // UI", desc: "Pulls real production app UI screens for consoles & dashboards.", say: "Search Mobbin MCP for clean admin/search console layouts before styling sourcing-engine-console or dossier-search." },
+      { id: "Tavily", tag: "MCP // WEB", desc: "Deep web search & doc crawling for live errors outside your repo.", say: "Use Tavily MCP to look up this exact error and verified fix." },
+      { id: "GitHub", tag: "CLI // gh", desc: "GitHub plugin (gh CLI — NOT an MCP). Inspects repos, commits & PRs.", say: "Use live GitHub (gh CLI via the GitHub plugin) to check repo state, commits, and open PRs. Branch from latest origin/master unless a specific base SHA is required." },
+      { id: "Cloudflare", tag: "EDGE / DNS", desc: "Manages Workers, KV, R2, and DNS routes.", say: "Use Cloudflare to inspect Worker routes and DNS settings." },
+      { id: "Firebase", tag: "PLUGIN // DB", desc: "Debugs Auth, Firestore rules, and hosting deploys.", say: "Use the Firebase plugin/skill to check Firestore rules and auth config." },
+      { id: "Drive / Docs / Notion", tag: "CLI + MCP", desc: "gdrive/gdocs CLIs (connected) + Notion MCP for specs & runbooks.", say: "Use the Google Drive/Docs plugin (gdrive/gdocs CLI) or Notion MCP to pull the latest spec/runbook first." },
+      { id: "Linear / Wispr Flow", tag: "MCP // INPUTS", desc: "Grabs tickets or your voice-dictated brain dumps.", say: "Use Linear MCP to pull the ticket requirements." },
       { id: "Dynatrace", tag: "DISABLED", disabled: true, desc: "Production APM & bottleneck tracing (currently turned off in AG).", say: "" }
     ];
 
     const TRAPS = [
-      { id: "trap-preflight", title: "01 PREFLIGHT LOCK", code: "GATE 01", body: "Before touching prod, DBs, or B2, run read-only checks first (verify target IP, exact git commit hash, clean tree, and existing backups) before changing 1 byte." },
+      { id: "trap-preflight", title: "01 PREFLIGHT & BASE BRANCH", code: "GATE 01", body: "Branch from latest origin/master unless a specific base SHA is required. Before touching prod/DBs/B2, run read-only checks first." },
       { id: "trap-swarm", title: "NEVER /swarm ON 1 BOX", code: "STOP 02", body: "Parallel agents race on SSH, clobber /var/tmp, and break on sudo reboot." },
       { id: "trap-turbo", title: "TURBO -> DEFAULT AFTER RUN", code: "STOP 03", body: "Never leave Remote Permissions on Turbo when switching back to normal repo work." },
-      { id: "trap-silent", title: "NO SILENT REPO EDITS", code: "STOP 04", body: "Lock git HEAD; never let AG patch tracked files to paper over a failed check." }
+      { id: "trap-gh-graphql", title: "GH GRAPHQL WALL", code: "STOP 04", body: "gh pr list --json statusCheckRollup hits 403 GraphQL limits. Use gh api (REST) or gh pr checks <num> instead." }
     ];
 
     const SCARS = [
       { title: "1. LOG THE SCAR", desc: "When AG hits a trap, lock the lesson into AGENTS.md forever:", snippet: "Update AGENTS.md with a permanent rule so you never hit this trap again." },
-      { title: "2. FORCE TOOL CALLS", desc: "Never say 'use mumo' vaguely — use the exact SAY: trigger:", snippet: "Call mumo MCP (Claude + GPT) to critique this plan/diff for hidden traps and print their raw replies." },
-      { title: "3. FLUSH BLOAT", desc: "When a thread gets heavy, dump state & restart fresh in Argon/Carbon:", snippet: "/handoff" }
+      { title: "2. FORCE MUMO CALL", desc: "Never say 'use mumo' vaguely — use the exact SAY: trigger:", snippet: "Call mumo MCP (Claude + GPT) to critique this plan/diff for hidden traps and print their raw replies." },
+      { title: "3. FIX vs BASE DIFF", desc: "candidate-recon has 108 baseline pytest failures — always diff FAILED:", snippet: "diff -u <(grep '^FAILED ' /tmp/pytest_base.log | sort) <(grep '^FAILED ' /tmp/pytest_new.log | sort)" },
+      { title: "4. GH REST WORKAROUND", desc: "Bypass GraphQL 403 errors on PRs & Actions:", snippet: "gh api \"repos/mblunt9/<repo>/pulls?state=open\" && gh api \"repos/mblunt9/<repo>/actions/runs?per_page=10\"" }
     ];
 
     const PRESETS = {
-      prod: { exec: "PINNED", model: "CARBON", skills: ["/agentic-scout-master-rules", "/swarm-verifier"], mcps: ["GitHub"], label: "PROD / DROPLET RUN" },
-      build: { exec: "PINNED", model: "NEON", skills: ["/agentic-scout-master-rules", "/loop"], mcps: ["Context7"], label: "BUILD / SHIP CODE" },
-      prep: { exec: "ORCHESTRATOR", model: "NEON", skills: ["/graph", "/plan"], mcps: ["Notion / Drive / Docs"], label: "LEG PREP / PLAN" },
+      prod: { exec: "PINNED", model: "CARBON", skills: ["/swarm-verifier"], mcps: ["GitHub"], label: "PROD / DROPLET RUN" },
+      build: { exec: "PINNED", model: "NEON", skills: ["/loop"], mcps: ["GitHub", "Context7"], label: "BUILD / SHIP CODE" },
+      prep: { exec: "ORCHESTRATOR", model: "NEON", skills: ["/graph", "/plan"], mcps: ["Drive / Docs / Notion"], label: "LEG PREP / PLAN" },
       adjudicate: { exec: "PINNED", model: "CARBON", skills: ["/handoff"], mcps: ["mumo", "Tavily"], label: "ADJUDICATE / STUCK" }
     };
 
@@ -968,7 +969,7 @@
     const state = {
       skin: "navy",
       exec: "PINNED",
-      model: "CARBON",
+      model: "NEON",
       preset: null,
       armedSkills: new Set(),
       wiredMcps: new Set(),
@@ -1133,7 +1134,9 @@
 
     function buildPayloadString() {
       const parts = [`[TARGET: ${state.exec} · ${state.model}]`];
-      if (state.armedSkills.size) parts.push([...state.armedSkills].join(" "));
+      if (state.armedSkills.size) {
+        parts.push([...state.armedSkills].join(" "));
+      }
       if (state.wiredMcps.size) {
         const says = [...state.wiredMcps].map(id => MCPS.find(m => m.id === id)?.say).filter(Boolean);
         if (says.length) parts.push(says.join(" "));
@@ -1248,31 +1251,26 @@
       document.getElementById("search-box").value = "";
       if (state.turboMode) toggleSafeMode();
       setTarget("exec", "PINNED", true);
-      setTarget("model", "CARBON", true);
+      setTarget("model", "NEON", true);
       setFilter("ALL");
       clearArmed();
       showToast("Cockpit reset to baseline");
     }
 
-    function focusPromptInput() {
-      const box = document.getElementById("rough-prompt");
-      box.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(() => box.focus(), 250);
-    }
-
-    /* Smart intent analyzer: inspects prompt text and auto-selects Exec, Model, Skills, and MCPs */
+    /* Smart intent analyzer: balanced routing across NEON, CARBON, PINNED, and ORCHESTRATOR */
     function analyzePromptIntent(raw) {
       const text = raw.toLowerCase();
       const skills = new Set();
       const mcps = new Set();
       const reasons = [];
       let exec = "PINNED";
-      let model = "CARBON";
+      let model = "NEON";
 
-      const isProd = /\b(prod|production|droplet|server|ssh|deploy|database|\bdb\b|b2|migration|nginx|systemd|reboot|dns|cloudflare)\b/.test(text);
-      const isCritique = /\b(critique|review|audit|stuck|second opinion|another agent|vet|check this plan|mumo|bug|error|broken|failing|crash|debug)\b/.test(text);
-      const isPlan = /\b(plan|idea|architect|design|explore|refactor|checklist|how should|strategy|roadmap|breakdown|prepare|prep)\b/.test(text);
-      const isBuild = /\b(build|implement|write|create|code|ship|feature|fix|script|endpoint|api|component|function)\b/.test(text);
+      // Tightened triggers so common words don't hijack every prompt into CARBON
+      const isProd = /\b(prod|production|droplet|ssh|live server|db migration|database migration|b2 backup|nginx|systemd|sudo reboot|dns cutover)\b/.test(text);
+      const isCritique = /\b(critique|second opinion|another agent|vet this plan|audit this plan|mumo|stuck|keep failing|root cause)\b/.test(text);
+      const isPlan = /\b(plan|idea|architect|explore|checklist|how should|strategy|roadmap|breakdown|prepare|prep|before touching code)\b/.test(text);
+      const isBuild = /\b(build|implement|write|create|code|ship|feature|fix|script|endpoint|api|component|function|bug|error)\b/.test(text);
       const isTest = /\b(test|tests|pytest|jest|vitest|eval|harness|ci|lint|verify|passing)\b/.test(text);
       const isParallel = /\b(parallel|multiple|3\+|independent tasks|frontend and backend|ui \+ api|swarm|batch)\b/.test(text);
       const isDocs = /\b(docs|documentation|library|sdk|api reference|syntax|version|three\.?js|tailwind|react|next\.?js|supabase|stripe)\b/.test(text);
@@ -1288,9 +1286,8 @@
       if (isProd) {
         exec = "PINNED";
         model = "CARBON";
-        skills.add("/agentic-scout-master-rules");
         skills.add("/swarm-verifier");
-        reasons.push("High-stakes Prod/Infra -> CARBON + Verifier gate");
+        reasons.push("High-stakes Prod/Infra -> CARBON + /swarm-verifier");
       } else if (isCritique) {
         exec = "PINNED";
         model = "CARBON";
@@ -1303,26 +1300,29 @@
         skills.add("/graph");
         skills.add("/plan");
         reasons.push("Planning/Prep -> ORCHESTRATOR + NEON (/graph + /plan)");
+      } else if (isParallel) {
+        exec = "ORCHESTRATOR";
+        model = "NEON";
+        skills.add("/swarm");
+        reasons.push("Multi-track work -> ORCHESTRATOR + NEON (/swarm)");
       } else if (isLearn) {
         exec = "ORCHESTRATOR";
         model = "NEON";
         skills.add("/learn");
-        reasons.push("Codebase Walkthrough -> NEON (/learn)");
+        reasons.push("Codebase Walkthrough -> ORCHESTRATOR + NEON (/learn)");
       } else if (isBuild) {
         exec = "PINNED";
         model = "NEON";
-        skills.add("/agentic-scout-master-rules");
         if (isTest) skills.add("/loop");
-        reasons.push(isTest ? "Build + Tests -> NEON (/master-rules + /loop)" : "Fast Build -> NEON (/master-rules)");
+        reasons.push(isTest ? "Build + Tests -> NEON (/loop)" : "Fast Build -> NEON (clean payload)");
       } else {
         exec = "PINNED";
         model = "NEON";
-        skills.add("/agentic-scout-master-rules");
-        reasons.push("General Execution -> NEON (/master-rules)");
+        reasons.push("General Execution -> NEON (clean payload)");
       }
 
       // 2. Additive modifiers & MCP connectors
-      if (isParallel && !isProd) {
+      if (isParallel && !isProd && !skills.has("/swarm")) {
         exec = "ORCHESTRATOR";
         skills.add("/swarm");
         reasons.push("Multi-track work -> /swarm");
@@ -1330,8 +1330,8 @@
       if (isHandoff) skills.add("/handoff");
       if (isDocs) { mcps.add("Context7"); reasons.push("+Context7 docs"); }
       if (isUi) { mcps.add("Mobbin"); reasons.push("+Mobbin UI"); }
-      if (isSpec) { mcps.add("Notion / Drive / Docs"); reasons.push("+Specs"); }
-      if (isRepo) { mcps.add("GitHub"); reasons.push("+GitHub"); }
+      if (isSpec) { mcps.add("Drive / Docs / Notion"); reasons.push("+Specs"); }
+      if (isRepo) { mcps.add("GitHub"); reasons.push("+GitHub (gh CLI)"); }
       if (isEdge) { mcps.add("Cloudflare"); reasons.push("+Cloudflare"); }
       if (isFirebase) { mcps.add("Firebase"); reasons.push("+Firebase"); }
       if (/\b(linear|wispr|ticket|voice)\b/.test(text)) { mcps.add("Linear / Wispr Flow"); reasons.push("+Ticket/Voice"); }

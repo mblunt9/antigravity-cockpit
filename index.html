@@ -1266,16 +1266,22 @@
       let exec = "PINNED";
       let model = "NEON";
 
-      // Tightened triggers so common words don't hijack every prompt into CARBON
-      const isProd = /\b(prod|production|droplet|ssh|live server|db migration|database migration|b2 backup|nginx|systemd|sudo reboot|dns cutover)\b/.test(text);
-      const isCritique = /\b(critique|second opinion|another agent|vet this plan|audit this plan|mumo|stuck|keep failing|root cause)\b/.test(text);
+      // Explicit orchestration / multi-stage / agent-isolation signals (highest priority for exec mode)
+      const isOrchestrated = /\b(orchestrat(?:or|ion)|swarm|workers in parallel|separate agents|one builder per file|stage\s*1|stage\s*2|stage\s*3|stage\s*4|multi-stage|agent isolation|sub-?agent|graph tools|worktree)\b/.test(text);
+      const bansWeb = /\b(no web lookups?|no web search|no live .* run|no paid api|offline only|no network)\b/.test(text);
+
+      // Tightened triggers so common/incidental words don't hijack every prompt into CARBON or bogus MCPs
+      const isProd = /\b(deploy to prod|touching prod|live server|droplet|ssh|db migration|database migration|b2 backup|nginx|systemd|sudo reboot|dns cutover)\b/.test(text);
+      const isCritique = /\b(critique this plan|second opinion|another agent|vet this plan|audit this plan|call mumo|stuck|keep failing|root cause)\b/.test(text);
       const isPlan = /\b(plan|idea|architect|explore|checklist|how should|strategy|roadmap|breakdown|prepare|prep|before touching code)\b/.test(text);
       const isBuild = /\b(build|implement|write|create|code|ship|feature|fix|script|endpoint|api|component|function|bug|error)\b/.test(text);
       const isTest = /\b(test|tests|pytest|jest|vitest|eval|harness|ci|lint|verify|passing)\b/.test(text);
       const isParallel = /\b(parallel|multiple|3\+|independent tasks|frontend and backend|ui \+ api|swarm|batch)\b/.test(text);
       const isDocs = /\b(docs|documentation|library|sdk|api reference|syntax|version|three\.?js|tailwind|react|next\.?js|supabase|stripe)\b/.test(text);
-      const isUi = /\b(ui|ux|layout|dashboard|console|screen|design|styling|css|frontend|admin|search)\b/.test(text);
-      const isSpec = /\b(notion|drive|spec|runbook|document|notes|linear|ticket|wispr|transcript)\b/.test(text);
+      // Removed generic "search" / "admin" so backend terms like wide_search don't trigger Mobbin
+      const isUi = /\b(ui|ux|layout|dashboard|console layout|styling|css|frontend|redesign)\b/.test(text);
+      // Require Google Drive / Docs / Notion phrasing so the verb "drive" (e.g. "drive run_dossier") doesn't trigger Drive CLI
+      const isSpec = /\b(notion|google drive|gdrive|google docs|gdocs|runbook|latest spec|linear ticket|wispr|transcript)\b/.test(text);
       const isRepo = /\b(github|\bpr\b|pull request|commit|branch|repo|diff|merge|issue)\b/.test(text);
       const isEdge = /\b(cloudflare|worker|\bkv\b|\br2\b|dns|route)\b/.test(text);
       const isFirebase = /\b(firebase|firestore|auth|hosting)\b/.test(text);
@@ -1283,7 +1289,16 @@
       const isHandoff = /\b(handoff|bloat|context|summary|summarize state|end of session)\b/.test(text);
 
       // 1. Primary mission routing (Model + Execution mode + Core Skills)
-      if (isProd) {
+      if (isOrchestrated) {
+        exec = "ORCHESTRATOR";
+        model = (isProd || isCritique || /\b(verifier|audit|fix rounds|answer key|review every diff)\b/.test(text)) ? "CARBON" : "NEON";
+        if (/\b(swarm|verifier|separate agents|answer key|audit)\b/.test(text)) {
+          skills.add("/swarm-verifier");
+        } else {
+          skills.add("/graph");
+        }
+        reasons.push(`Multi-stage / Agent Isolation -> ORCHESTRATOR + ${model}`);
+      } else if (isProd) {
         exec = "PINNED";
         model = "CARBON";
         skills.add("/swarm-verifier");
@@ -1292,7 +1307,7 @@
         exec = "PINNED";
         model = "CARBON";
         mcps.add("mumo");
-        if (/\b(error|bug|stack|trace|failing|crash)\b/.test(text)) mcps.add("Tavily");
+        if (!bansWeb && /\b(error|bug|stack|trace|failing|crash)\b/.test(text)) mcps.add("Tavily");
         reasons.push("Audit/Stuck -> CARBON + mumo (Claude/GPT critique)");
       } else if (isPlan && !/\b(execute now|run now|ship it)\b/.test(text)) {
         exec = "ORCHESTRATOR";
@@ -1321,20 +1336,20 @@
         reasons.push("General Execution -> NEON (clean payload)");
       }
 
-      // 2. Additive modifiers & MCP connectors
-      if (isParallel && !isProd && !skills.has("/swarm")) {
+      // 2. Additive modifiers & MCP connectors (respecting explicit no-web bans)
+      if (isParallel && !isProd && !isOrchestrated && !skills.has("/swarm")) {
         exec = "ORCHESTRATOR";
         skills.add("/swarm");
         reasons.push("Multi-track work -> /swarm");
       }
       if (isHandoff) skills.add("/handoff");
-      if (isDocs) { mcps.add("Context7"); reasons.push("+Context7 docs"); }
-      if (isUi) { mcps.add("Mobbin"); reasons.push("+Mobbin UI"); }
+      if (isDocs && !bansWeb) { mcps.add("Context7"); reasons.push("+Context7 docs"); }
+      if (isUi && !bansWeb) { mcps.add("Mobbin"); reasons.push("+Mobbin UI"); }
       if (isSpec) { mcps.add("Drive / Docs / Notion"); reasons.push("+Specs"); }
-      if (isRepo) { mcps.add("GitHub"); reasons.push("+GitHub (gh CLI)"); }
+      if (isRepo && !/\bno pull request\b/.test(text)) { mcps.add("GitHub"); reasons.push("+GitHub (gh CLI)"); }
       if (isEdge) { mcps.add("Cloudflare"); reasons.push("+Cloudflare"); }
       if (isFirebase) { mcps.add("Firebase"); reasons.push("+Firebase"); }
-      if (/\b(linear|wispr|ticket|voice)\b/.test(text)) { mcps.add("Linear / Wispr Flow"); reasons.push("+Ticket/Voice"); }
+      if (/\b(linear ticket|wispr flow)\b/.test(text)) { mcps.add("Linear / Wispr Flow"); reasons.push("+Ticket/Voice"); }
 
       return {
         exec,
